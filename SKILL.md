@@ -1,6 +1,6 @@
 ---
 name: retro-tv-ad-remotion
-description: 制作九十年代/千禧年复古电视购物整活广告短视频（4:3 主画幅、30fps、CRT 老电视质感、立体圆角大字、问答翻转、换台式转场、搪胶公仔、精细老物件道具、亢奋播音腔旁白）。当用户要求做“复古电视广告 / 电视购物整活 / 九十年代广告 / 千禧年广告 / 阿真式复古广告 / 老电视促销广告 / 用代码生成复古广告视频”时使用。程序化 Remotion 渲染而非视频生成模型；支持 edge-tts（免费）、apiz speak、即梦 Seed Audio（TVB女声Pro 全能配音）及用户外部配音。
+description: 制作九十年代/千禧年复古电视购物整活广告短视频（4:3 主画幅、30fps、CRT 老电视质感、立体圆角大字、问答翻转、换台式转场、搪胶公仔、精细老物件道具、亢奋播音腔旁白）。核心是创意文案：短句朗朗上口、剧情整活、逐镜独立分镜，不套机械重复口号模板。当用户要求做“复古电视广告 / 电视购物整活 / 九十年代广告 / 千禧年广告 / 阿真式复古广告 / 老电视促销广告 / 用代码生成复古广告视频”时使用。程序化 Remotion 渲染而非视频生成模型；支持 edge-tts（免费）、apiz speak、即梦 Seed Audio（TVB女声Pro 全能配音）及用户外部配音。
 agent_created: true
 ---
 
@@ -16,12 +16,18 @@ agent_created: true
 |---|---|
 | 主画幅 | 4:3 `1440×1080` 30fps（Composition `RetroTvAd4x3`） |
 | 其他画幅 | `RetroTvAd16x9`（1920×1080）、`RetroTvAd9x16`（1080×1920），重排大字槽位与安全区 |
-| 时长 | 文案 12–16 句（每句 3–8 字）约 16–22s 人声 + 默认 `4s` 配乐尾巴 + `0.55s` 关电视收尾 |
+| 时长 | 文案 12–18 句短句（70–100 字，每句 3–8 字为主）约 16–22s 人声 + 默认 `4s` 配乐尾巴 + `0.55s` 关电视收尾 |
 | 配音路线 | `edge`（免费 edge-tts 云健，默认先试）/ `apiz`（Minimax 说话，计费）/ `dreamina`（TVB女声Pro 全能配音，计费）/ 用户音频 + 本地免费对齐 |
 | 音频母带 | Python 混成单条 48kHz 单声道 `master.wav`：喇叭感 EQ/压缩 + 机械电子 BGM 人声闪避 + 换台静电/口号重锤 + 4s 尾巴 + 断电声 |
 | 公仔 | 原生透明底 PNG（禁抠像残留），≥5 姿势（`greet` / `trouble1` `trouble2` / `happy1` `happy2`），**绝不水平镜像** |
 
-## 七条铁律
+## 铁律（0 号为创意核心，1–7 为执行护栏）
+
+0. **创意文案是核心，禁止机械填空（最高优先级）**：
+   - **重复口号有用，但绝不整片反复刷同一句**：主口号全片点 1–2 次即可，其余靠剧情推进、对仗三连、具体人物与荒诞反差、数字暴击制造记忆点；严禁「X 不够 Y？＋同口号」连发 4 组。
+   - **少朗读、朗朗上口**：全片朗读控制在 70–100 字、12–18 句，单句 3–8 字为主，短促对仗（如「字自己砸！台自己换！声自己嗨！」）；禁长句书面语、禁一段话塞进一个词槽。
+   - **分镜跟文案走，不套同一骨架**：剧情整活模式每段一镜，构图/特效/配色/字号节奏逐镜变化（紧急插播→左右对比→卡片翻转→三连快切→价格暴击→人物举牌→链接收尾），不要每条片子都长成「中间两槽大字＋左下道具＋圆台」。
+   - **先交创意脚本再开工**：提案第一页写清「创意角度＋逐句脚本＋逐镜画面」，用户认可文案后才配音打轴。示范见 `references/copy-and-storyboard.md` 第 0 节。
 
 1. **文案与配音时间唯一真相**：配音后不改文案字词。换配音或改文案必须重跑 `make_voice.py`（或 `align_voice.py`）与 `build_timeline.py`。大字槽位预先排布，每个词在自身开口帧才入场；换台发生在下一台开口前的 `0.3s` 窗口内，**换台特效不许压上一句尾音**（跨台句默认 `pauseAfter=0.38s`）。
 2. **大字只放文案原句**：`tokens` 拼接后的汉字/字母/数字必须与原句完全一致（可省略标点，禁止加字漏字），靠 `build_timeline.py` 强制校验。台标、倒计时、热线等界面文字先写进分场表给用户看，确认后才开。
@@ -45,14 +51,18 @@ python <skill>/scripts/scaffold_retro_tv_project.py \
 - `check_env.py` 只读检查 node/ffmpeg/Chrome（本机 Chrome/Edge 用 `--browser-executable` 传入，免下载 Headless Shell）/Python 包/apiz/即梦 CLI。
 - 工程目录已就绪后先读 `<project>/PROJECT_BRIEF.md`（若脚手架未复制则从 `<skill>/templates/remotion-project/PROJECT_BRIEF.md` 复制到项目根）。
 
-### 第 1 步：写文案与口号（人工确认门 A）
+### 第 1 步：创意文案与口号（人工确认门 A，本 skill 的核心）
 
-按 SOP 出提案（此时不写代码、不生图）：
-- **5 个 2–4 字口号备选**（要顺口、像叫卖、能一字不改复诵 3–4 次）。
-- **12–16 句、每句 3–8 字**：开场（账号+亮相词）→ 3~4 组「具体场景烦恼问句 + 一字不改口号」→ 两句“我怎么帮你” → 反问催促 → 关注 CTA。
-- 再给一版「烦恼角度不同」的备选文案。
+**先写创意，再谈画面**。此时不写代码、不生图，先给用户可读的脚本提案：
 
-用户拍板后写 `<project>/narration.json`（数组，字段见 `references/copy-and-storyboard.md`）：每项 `{"id":"L01","text":"…","role":"opening|problem|slogan|how|question|cta","pairId":"qa1","tokens":["…"],"pauseAfter":0.38}`。
+1. **先定叙事角度**（给 2–3 个差别明显的剧情骨架，而不是先给配色）：
+   - **剧情整活（默认推荐）**：用一个荒诞又具体的小故事串全片，有人物、有反差、有转折。例：「隔壁老王昨天不会剪，今天做八条」→「九八年演播室装进仓库」→「字自己砸/台自己换/声自己嗨」→「不要钱」→「热线打爆、台长求饶」→「点个星，不然播到天亮」。
+   - **经典问答复诵**：仅在用户明确要洗脑复诵时用；同口号出现不超过 2–3 次，其余用对仗短句或反差变化承接。
+2. **5 个 2–4 字口号备选**（顺口、像叫卖、能喊得响）；**口号在关键处点 1–2 次即可**，不是每问必复。
+3. **12–18 句短句脚本**（70–100 字，单句 3–8 字为主）：开场亮相 → 剧情/痛点推进 → 对仗三连或反差爆点 → 价格/利益暴击 → 短促催促 + CTA。每句都要能一口气念完、听得清、有节奏；**同一结构最多连着用 2 次**。
+4. **逐镜画面一句话**：每段配一句「这一镜画什么、构图怎么变」，让文案和分镜一起过审。
+
+用户拍板后写 `<project>/narration.json`（数组，字段见 `references/copy-and-storyboard.md`）：每项 `{"id":"L01","text":"…","role":"opening|problem|slogan|how|question|cta","pauseAfter":0.38}`。配音后朗读字数与句数即锁定，不在配音后塞长句。
 
 ### 第 2 步：旁白、打轴与母带混音
 
@@ -99,7 +109,8 @@ python <skill>/scripts/make_audio_mix.py --project-dir <project>
 
 ### 第 4 步：3 个画面方向与分场表（人工确认门 C）
 
-1. 先给用户 3 个差别明显的视觉方向（每个写清：底色与图案、边框/小件、口号载体、版式重心、配色、结尾方式），推荐其一。对应模板参数见 `references/copy-and-storyboard.md`。
+1. 先给用户 3 个差别明显的**创意/视觉方向**（每个写清：叙事角度、底色与图案、版式重心、口号载体、配色、结尾方式），推荐其一。对应模板参数见 `references/copy-and-storyboard.md`。
+   - **剧情整活模式**：若第 1 步定的是剧情脚本，画面必须逐镜独立构图，不等于「一组问答一台」。可在脚手架工程中新增独立 Composition（如 `src/CustomAd.tsx`），复用 `CrtOverlay`、`theme.ts` 字体与 `master.wav` 母带，按 `work/audio/timing.json` 生成 `customData.ts` 驱动每镜；关键是**每镜构图不同**（分屏/卡片翻转/全屏快切/巨型数字/人物举牌/收尾卡），而不是换背景图。完整范例见 `references/copy-and-storyboard.md` 第 0 节。
 2. 用户选定后写 `<project>/storyboard.json`：**一组问答一台**，字段包含起止（由 `lineIds` 映射真实音频时间，禁手填秒数）、`prop` 老物件（或 `propImageSrc` 产品相框）、`mood`（问答台用 `"qa"`）、`bg`、`sloganCarrier`、公仔烦恼/开心姿势、`propNote`/`propMaterial`（材质与零件说明）。全片道具、载体、背景尽量不重样。
 3. 把「非文案原句的界面字」（如台标名 `stationName`、热线 `tickerText`）单独列给用户确认（不需要就不开 `showTicker`）。
 
@@ -151,6 +162,6 @@ python <skill>/scripts/qc_frames.py --video <project>/renders/video_4x3.mp4 --pe
 
 ## 参考文档（按需读取）
 
-- `references/copy-and-storyboard.md`：`narration.json` 与 `storyboard.json` 全字段示例、`role`/停顿默认值、16 种内置道具、6 种口号载体与 6 类背景配色、3 方向提案模板。
+- `references/copy-and-storyboard.md`：**第 0 节创意文案方法论与《别换台！紧急插播》完整脚本/逐镜分镜示范**；其后为 `narration.json` 与 `storyboard.json` 全字段示例、`role`/停顿默认值、16 种内置道具、6 种口号载体与 6 类背景配色、3 方向提案模板。
 - `references/visual-and-crt-spec.md`：六要素到组件映射、安全区坐标、换台参数、CRT 参数与验收清单。
 - `references/ai-backends.md`：apiz / 即梦 CLI / WorkBuddy ImageGen 与 AudioTranscribe 的参数细节、报价审批与常见错误处理。
