@@ -1,0 +1,29 @@
+{
+  "name": "retro-tv-ad-remotion-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "still": "remotion still src/index.ts RetroTvAd4x3 renders/keyframe.png --frame=45 --overwrite",
+    "showcase": "remotion still src/index.ts PropShowcase renders/props-joy.png --frame=15 --overwrite",
+    "render:sample": "remotion render src/index.ts RetroTvAd4x3 renders/sample_7s.mp4 --frames=0-209 --crf=20 --concurrency=4 --overwrite",
+    "render:preview": "remotion render src/index.ts RetroTvAd4x3 renders/preview.mp4 --scale=0.6 --crf=26 --concurrency=4 --overwrite",
+    "render": "remotion render src/index.ts RetroTvAd4x3 renders/video_4x3.mp4 --crf=19 --concurrency=4 --overwrite",
+    "render:16x9": "remotion render src/index.ts RetroTvAd16x9 renders/video_16x9.mp4 --crf=19 --concurrency=4 --overwrite",
+    "render:9x16": "remotion render src/index.ts RetroTvAd9x16 renders/video_9x16.mp4 --crf=19 --concurrency=4 --overwrite"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.552"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.552",
+    "@types/node": "24.0.10",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "typescript": "5.8.3"
+  }
+}

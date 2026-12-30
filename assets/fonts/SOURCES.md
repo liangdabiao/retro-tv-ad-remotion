@@ -1,0 +1,4 @@
+- ZCOOLKuaiLe-Regular.ttf: Google Fonts OFL — https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf
+- ZCOOLQingKeHuangYou-Regular.ttf: Google Fonts OFL — https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf
+- VT323-Regular.ttf: Google Fonts OFL — https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf
+- NotoSansSC-700.ttf: SIL Open Font License 1.1 (from base skill wechat-article-remotion)

@@ -1,0 +1,11 @@
+node_modules/
+out/
+.cache/
+*.mp4
+renders/*.mp4
+renders/*.png
+renders/*.jpg
+work/
+.env
+.env.*
+!.env.example
